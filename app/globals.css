@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Rutas explícitas: Tailwind v4 escanea clases en App Router y componentes */
+@source "../components/**/*.{js,ts,jsx,tsx}";
+@source "./**/*.{js,ts,jsx,tsx}";
+
+@import "./typography.css";
+
+/* =============================================================================
+   GLOBAL STYLES
+   =============================================================================
+   - Base typography, reset, and layout defaults live here.
+   - Design system tokens (colors, spacing, typography) will be integrated
+     via CSS variables or Tailwind theme extension in tailwind.config.
+   - Component-level design tokens: consider a dedicated tokens file or
+     theme layer (e.g. tokens.css) and import above.
+ ============================================================================= */
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+
+  body {
+    @apply bg-white text-gray-900;
+    /* Montserrat: next/font en layout.tsx (evita @import externo que puede romper la hoja) */
+    font-size: var(--type-base-size);
+    line-height: var(--type-base-line-height);
+    font-weight: var(--font-weight-regular);
+  }
+}
+
+.app-shell-main {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* =============================================================================
+   DESIGN SYSTEM INTEGRATION (placeholder)
+   =============================================================================
+   - Add CSS custom properties for colors, spacing, radii, shadows.
+   - Example: --color-primary, --spacing-unit, --radius-md, --shadow-sm
+   - Tailwind theme can reference these via theme() in config.
+ ============================================================================= */

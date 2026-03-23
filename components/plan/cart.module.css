@@ -1,0 +1,386 @@
+/* Cart — Montserrat hereda del body; refuerzo en panel */
+.cartPanel {
+  box-sizing: border-box;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 0.75rem;
+  box-shadow: none;
+  padding: 1rem;
+  overflow-y: auto;
+  font-family:
+    "Montserrat",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.cartPanelFloat {
+  max-height: calc(100vh - var(--festival-nav-height, 4.75rem) - 6rem);
+}
+
+@media (max-width: 900px) {
+  .cartPanelFloat {
+    max-height: none;
+  }
+}
+
+.cartHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #eee;
+}
+
+.cartHeaderTitleRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cartHeaderIcon {
+  display: flex;
+  color: #0a0a0a;
+  flex-shrink: 0;
+}
+
+.cartTitle {
+  font-size: var(--type-h5-size);
+  line-height: var(--type-h5-line-height);
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+  color: #0a0a0a;
+}
+
+.cartList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cartEmpty {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #666;
+  padding: 0.25rem 0;
+}
+
+/* —— Ticket card —— (mismo borde que .cartPanel) */
+.ticketCard {
+  --ticket-border: #eaeaea;
+  --ticket-border-width: 1px;
+
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  margin-bottom: 0.75rem;
+  border: var(--ticket-border-width) solid var(--ticket-border);
+  border-radius: 0.75rem;
+  background: #fff;
+  overflow: hidden;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+}
+
+.ticketCard:last-child {
+  margin-bottom: 0;
+}
+
+.ticketInfo {
+  flex: 1 1 65%;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.ticketInfoTop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.ticketName {
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  width: 100%;
+}
+
+.ticketMoreInfo {
+  font: inherit;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  color: #0079ca;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: left;
+}
+
+.ticketMoreInfo:hover {
+  text-decoration: underline;
+}
+
+.ticketVariants {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #555;
+}
+
+.ticketPriceBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+.ticketQtyLine {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #6b7280;
+}
+
+.ticketLineTotal {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticketStub {
+  flex: 0 0 32%;
+  max-width: 8.75rem;
+  min-width: 6.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.35rem;
+  background: #f8fafe;
+  /* Mismo trazo y color que el borde exterior */
+  border-left: var(--ticket-border-width) solid var(--ticket-border);
+}
+
+.cartQtyTheme {
+  --primary: #0a1f26;
+  --entity-accent: #0079ca;
+  --chip-border: #e0e0e0;
+  flex-shrink: 0;
+}
+
+.ticketTrashBtn {
+  line-height: 0;
+}
+
+.cartSummary {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e5e5e5;
+}
+
+.cartSummaryItems {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #737373;
+}
+
+.cartSummaryTotal {
+  font-size: var(--type-h5-size);
+  line-height: var(--type-h5-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+  font-variant-numeric: tabular-nums;
+}
+
+.cartSheetBody {
+  padding-top: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .cartSheetBody .cartDesktopCheckout {
+    display: block;
+  }
+}
+
+/* CTA checkout — solo desktop */
+.cartDesktopCheckout {
+  display: none;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eee;
+}
+
+.cartDesktopCheckoutBtn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 1rem;
+  margin: 0;
+  border: none;
+  border-radius: 9999px;
+  background: #0079ca;
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.cartDesktopCheckoutBtn:hover {
+  background: #006bab;
+}
+
+.cartDesktopCheckoutBtn:focus-visible {
+  outline: 2px solid #0079ca;
+  outline-offset: 2px;
+}
+
+@media (min-width: 901px) {
+  .cartDesktopCheckout {
+    display: block;
+  }
+}
+
+/* Barra fija inferior — solo mobile */
+.mobileCheckoutBar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobileCheckoutBar {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 95;
+    box-sizing: border-box;
+    padding: 0.6rem 1rem;
+    padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #e8e8e8;
+    font-family:
+      "Montserrat",
+      system-ui,
+      -apple-system,
+      sans-serif;
+  }
+
+  .mobileCartOpenBtn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0.35rem 0.5rem;
+    min-width: 3rem;
+    border: none;
+    border-radius: 0.75rem;
+    background: transparent;
+    cursor: pointer;
+    color: #0a0a0a;
+    transition: background 0.12s ease;
+  }
+
+  .mobileCartOpenBtn:hover {
+    background: #f5f5f5;
+  }
+
+  .mobileCartOpenBtn:focus-visible {
+    outline: 2px solid #0079ca;
+    outline-offset: 2px;
+  }
+
+  .mobileCartIconWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    min-width: 2rem;
+  }
+
+  .mobileCartIcon {
+    display: flex;
+    color: #0a0a0a;
+  }
+
+  .mobileCartBadge {
+    position: absolute;
+    top: -0.4rem;
+    right: -0.55rem;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.28rem;
+    border-radius: 9999px;
+    background: #0079ca;
+    color: #fff;
+    font-size: var(--type-tiny-size);
+    line-height: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    font-family: inherit;
+  }
+
+  .mobileCheckoutBtn {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0.55rem 1rem;
+    margin: 0;
+    border: none;
+    border-radius: 9999px;
+    background: #0079ca;
+    color: #fff;
+    font-family: inherit;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line-height);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .mobileCheckoutBtn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .mobileCheckoutBtn:not(:disabled):hover {
+    background: #006bab;
+  }
+
+  .mobileCheckoutBtn:focus-visible {
+    outline: 2px solid #0079ca;
+    outline-offset: 2px;
+  }
+}

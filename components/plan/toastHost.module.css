@@ -1,0 +1,27 @@
+/* Contenedor fijo: debajo de nav + tabs (toast en body; no hereda .planPage) */
+
+.host {
+  position: fixed;
+  z-index: 1200;
+  top: calc(4.75rem + 2.75rem + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  max-width: min(22rem, calc(100vw - 2rem));
+  width: max-content;
+}
+
+.host > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 900px) {
+  .host {
+    top: calc(4.75rem + 2.75rem + 0.5rem);
+    left: 1rem;
+    right: 1rem;
+    transform: none;
+    width: auto;
+    max-width: none;
+  }
+}

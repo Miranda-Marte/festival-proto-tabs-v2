@@ -1,0 +1,34 @@
+{
+  "name": "festival-template",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "clean": "rm -rf .next",
+    "kill:3000": "bash -c 'PIDS=$(lsof -ti :3000 2>/dev/null); [ -n \"$PIDS\" ] && kill -9 $PIDS && echo \"Puerto 3000 liberado\" || echo \"Puerto 3000 libre\"'",
+    "dev": "WATCHPACK_POLLING=true next dev --hostname 0.0.0.0 --port 3000",
+    "dev:fix": "npm run kill:3000 && npm run dev",
+    "dev:turbo": "WATCHPACK_POLLING=true next dev --turbo --hostname 0.0.0.0 --port 3000",
+    "dev:fresh": "npm run clean && npm run dev",
+    "rebuild": "npm run clean && npm run build",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^15.0.0",
+    "postcss": "^8.4.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}

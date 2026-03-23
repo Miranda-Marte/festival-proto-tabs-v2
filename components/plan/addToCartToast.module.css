@@ -1,0 +1,91 @@
+/* Toast — referencia UI: barra clara, acento morado izquierda, campana, cierre */
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  max-width: 22rem;
+  width: calc(100vw - 2rem);
+  box-sizing: border-box;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f5f3ff;
+  box-shadow:
+    0 4px 24px rgb(91 33 182 / 0.12),
+    0 1px 3px rgb(0 0 0 / 0.06);
+  font-family: inherit;
+  animation: toastEnter 0.28s ease;
+}
+
+.accent {
+  flex: 0 0 5px;
+  min-width: 5px;
+  background: #7c3aed;
+}
+
+.body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 0.65rem 0.75rem 0.75rem;
+  min-width: 0;
+}
+
+.iconWrap {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #7c3aed;
+}
+
+.message {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #7c3aed;
+  min-width: 0;
+}
+
+.close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #171717;
+  cursor: pointer;
+  font-size: 1.15rem;
+  line-height: 1;
+  transition: background 0.12s ease;
+}
+
+.close:hover {
+  background: rgb(124 58 237 / 0.1);
+}
+
+.close:focus-visible {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
