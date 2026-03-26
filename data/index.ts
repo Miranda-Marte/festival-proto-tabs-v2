@@ -2,6 +2,7 @@ export type {
   EntityType,
   EntityVariantAxis,
   PlanCategory,
+  PlanCategoryContentMode,
   PlanEntity,
   PlanGroup,
 } from "./types";

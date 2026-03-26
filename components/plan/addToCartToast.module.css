@@ -1,31 +1,64 @@
 /* Toast — referencia UI: barra clara, acento morado izquierda, campana, cierre */
 
-@keyframes toastEnter {
+@keyframes toastSlideIn {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateX(calc(100% + 1.25rem));
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
   }
+}
+
+@keyframes toastSlideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 1.25rem));
+  }
+}
+
+/* Debajo del carrito (columna derecha): ancho completo, slide relativo a la columna */
+.toastDocked {
+  width: 100%;
+  max-width: 100%;
 }
 
 .toast {
   display: flex;
   flex-direction: row;
   align-items: stretch;
-  max-width: 22rem;
-  width: calc(100vw - 2rem);
+  width: min(22rem, calc(100vw - 2rem));
   box-sizing: border-box;
   border-radius: 14px;
   overflow: hidden;
-  background: #f5f3ff;
+  /* Morado claro más marcado que el blanco de la página */
+  background: linear-gradient(
+    165deg,
+    #f3e8ff 0%,
+    #ede9fe 45%,
+    #e9d5ff 100%
+  );
+  border: 1px solid rgb(139 92 246 / 0.22);
   box-shadow:
-    0 4px 24px rgb(91 33 182 / 0.12),
-    0 1px 3px rgb(0 0 0 / 0.06);
+    0 6px 28px rgb(91 33 182 / 0.18),
+    0 2px 8px rgb(124 58 237 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.05);
   font-family: inherit;
-  animation: toastEnter 0.28s ease;
+  transform: translateX(0);
+  will-change: transform, opacity;
+}
+
+.toast:not(.toastExiting) {
+  animation: toastSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast.toastExiting {
+  animation: toastSlideOut 0.32s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .accent {
@@ -57,7 +90,7 @@
   margin: 0;
   font-size: var(--type-small-size);
   line-height: var(--type-small-line-height);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-semibold);
   color: #7c3aed;
   min-width: 0;
 }

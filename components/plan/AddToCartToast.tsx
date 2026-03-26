@@ -1,5 +1,6 @@
 "use client";
 
+import type { AnimationEventHandler } from "react";
 import styles from "./addToCartToast.module.css";
 
 function BellIcon() {
@@ -19,16 +20,40 @@ function BellIcon() {
 
 type AddToCartToastProps = {
   message: string;
-  onClose: () => void;
+  exiting: boolean;
+  /** Desktop: bajo el carrito; animación entra/sale por la derecha en la columna */
+  docked?: boolean;
+  /** Inicia animación de salida (derecha); el padre quita el nodo al terminar */
+  onRequestDismiss: () => void;
+  onExitComplete: () => void;
 };
 
-export function AddToCartToast({ message, onClose }: AddToCartToastProps) {
+export function AddToCartToast({
+  message,
+  exiting,
+  docked = false,
+  onRequestDismiss,
+  onExitComplete,
+}: AddToCartToastProps) {
+  const handleAnimationEnd: AnimationEventHandler<HTMLDivElement> = (e) => {
+    if (e.target !== e.currentTarget) return;
+    if (!exiting) return;
+    onExitComplete();
+  };
+
   return (
     <div
-      className={styles.toast}
+      className={[
+        styles.toast,
+        docked ? styles.toastDocked : "",
+        exiting ? styles.toastExiting : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       role="status"
       aria-live="polite"
       aria-atomic="true"
+      onAnimationEnd={handleAnimationEnd}
     >
       <div className={styles.accent} aria-hidden />
       <div className={styles.body}>
@@ -39,7 +64,7 @@ export function AddToCartToast({ message, onClose }: AddToCartToastProps) {
         <button
           type="button"
           className={styles.close}
-          onClick={onClose}
+          onClick={onRequestDismiss}
           aria-label="Dismiss notification"
         >
           ×

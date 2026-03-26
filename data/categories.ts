@@ -30,6 +30,12 @@ const APPAREL_SIZE_AXIS: EntityVariantAxis = {
  */
 export const categories: PlanCategory[] = [
   {
+    id: "overview",
+    title: "Overview",
+    contentMode: "overview",
+    groups: [],
+  },
+  {
     id: "tickets",
     title: "Festival Tickets",
     groups: [
@@ -44,6 +50,7 @@ export const categories: PlanCategory[] = [
             type: "configurable_single",
             variantAxes: [WAVE_AXIS],
             date: "Friday",
+            listingTag: "SELLING FAST",
             description:
               "Amelie Lens - DJ Gigola x Funk Tribu - East End Dubs x Vintage Culture - Adrián Mills - Marrøn - DJ Rush - Speedy J - Pegassi - Cloudy - Wade - Gordo & many more",
           },
@@ -54,6 +61,7 @@ export const categories: PlanCategory[] = [
             type: "configurable_single",
             variantAxes: [WAVE_AXIS],
             date: "Saturday",
+            listingTag: "SOLD OUT",
             description:
               "Adam Beyer - Joseph Capriati - Kettama - Josh Baker - Max Dean x Prospa - DJ Heartstring - FJAAK - Rødhåd - Dax J - Azyr - Nico Moreno - Stephan Bodzin (live) & many more",
           },
@@ -73,6 +81,8 @@ export const categories: PlanCategory[] = [
             price: 239,
             type: "configurable_single",
             variantAxes: [WAVE_AXIS],
+            description:
+              "Full festival access — Friday through Sunday on one ticket.",
           },
         ],
       },
@@ -86,6 +96,13 @@ export const categories: PlanCategory[] = [
             price: 175,
             type: "configurable_single",
             variantAxes: [WAVE_AXIS],
+            description:
+              "VIP perks for one day — elevated deck, fast lanes, and premium bar.",
+            includedItems: [
+              "VIP entrance",
+              "Elevated viewing deck",
+              "Premium bar access",
+            ],
           },
           {
             id: "ticket-vip-weekend",
@@ -93,6 +110,14 @@ export const categories: PlanCategory[] = [
             price: 399,
             type: "configurable_single",
             variantAxes: [WAVE_AXIS],
+            listingTag: "LIMITED",
+            description:
+              "VIP access all festival days — deck, fast lane entry, and premium bar.",
+            includedItems: [
+              "Access all festival days",
+              "VIP deck access",
+              "Fast lane entry",
+            ],
           },
         ],
       },
@@ -112,8 +137,14 @@ export const categories: PlanCategory[] = [
             price: 189,
             type: "composite",
             requires: ["festival_ticket"],
+            description:
+              "Festival entry plus Grand Camping — pitch essentials bundled so you can focus on the lineup.",
+            cardPreviewBullets: [
+              "Grand Camping site access & sanitary blocks",
+              "Shared showers — check-in windows apply",
+            ],
             includedItems: [
-              "Matching festival ticket (wave selected at checkout)",
+              "Festival ticket included",
               "Grand Camping site access",
               "Sanitary block access",
               "Showers (shared)",
@@ -125,8 +156,14 @@ export const categories: PlanCategory[] = [
             price: 269,
             type: "composite",
             requires: ["festival_ticket"],
+            description:
+              "Ticket + comfort camping with more space and upgraded shared facilities.",
+            cardPreviewBullets: [
+              "Comfort Camping site with upgraded facilities",
+              "Quiet-zone camping where advertised",
+            ],
             includedItems: [
-              "Matching festival ticket (wave selected at checkout)",
+              "Festival ticket included",
               "Comfort Camping site access",
               "Premium sanitary facilities",
               "Quiet-zone camping",
@@ -144,6 +181,13 @@ export const categories: PlanCategory[] = [
             price: 420,
             type: "configurable_single",
             variantAxes: [WEEKEND_AXIS],
+            description:
+              "Pre-set safari tent in the premium field — arrive with bedding, not a full kit.",
+            listingTag: "LIMITED",
+            cardPreviewBullets: [
+              "Assigned plot with overnight security patrols",
+              "Vehicle rules differ from general camping — check your voucher",
+            ],
           },
           {
             id: "camp-friends-field",
@@ -151,6 +195,12 @@ export const categories: PlanCategory[] = [
             price: 315,
             type: "configurable_single",
             variantAxes: [WEEKEND_AXIS],
+            description:
+              "Group-friendly pitches so your crew can camp in the same row when possible.",
+            cardPreviewBullets: [
+              "Best-effort adjacent placement for the same booking",
+              "Shared fire and cooking rules across the field",
+            ],
           },
           {
             id: "camp-cabin",
@@ -158,6 +208,12 @@ export const categories: PlanCategory[] = [
             price: 385,
             type: "configurable_single",
             variantAxes: [WEEKEND_AXIS],
+            description:
+              "Lockable cabin steps from the arena — limited keys, hotel-style calm inside the fence.",
+            cardPreviewBullets: [
+              "Bedding packs may be optional extras at checkout",
+              "Power outlets not guaranteed in every unit",
+            ],
           },
         ],
       },
@@ -171,6 +227,12 @@ export const categories: PlanCategory[] = [
             price: 210,
             type: "configurable_single",
             variantAxes: [WEEKEND_AXIS],
+            description:
+              "Lodge blocks with shared lounges and better showers — a social step up from a bare tent.",
+            cardPreviewBullets: [
+              "Wristband access to lodge-only areas",
+              "Shared kitchenettes where listed on the floor plan",
+            ],
           },
           {
             id: "camp-glamping-pod",
@@ -178,6 +240,13 @@ export const categories: PlanCategory[] = [
             price: 295,
             type: "configurable_single",
             variantAxes: [WEEKEND_AXIS],
+            description:
+              "Insulated pod with lighting and a real mattress — compact glamping after long days on foot.",
+            listingTag: "SELLING FAST",
+            cardPreviewBullets: [
+              "Sized for two adults unless stated otherwise",
+              "No smoking or cooking inside the unit",
+            ],
           },
         ],
       },
@@ -243,6 +312,8 @@ export const categories: PlanCategory[] = [
             name: "Day Parking",
             price: 22,
             type: "configurable_single",
+            description:
+              "Parking for the day you select — show your pass at the lane on arrival.",
             variantAxes: [
               {
                 id: "valid-day",
@@ -256,6 +327,8 @@ export const categories: PlanCategory[] = [
             name: "Weekend Parking",
             price: 48,
             type: "configurable_single",
+            description:
+              "Park once for the whole weekend — ideal if you drive in with camping gear.",
             variantAxes: [
               {
                 id: "vehicle",
@@ -281,11 +354,12 @@ export const categories: PlanCategory[] = [
             name: "2 nights + 3-Day Festival Ticket",
             price: 619,
             type: "composite",
+            description:
+              "Two-night stay with full festival access — room, ticket, and breakfast in one package.",
             includedItems: [
-              "3-Day Festival Ticket (wave at checkout)",
-              "2 hotel nights (twin/double, selected property)",
-              "Breakfast",
-              "Shuttle to festival (where offered)",
+              "Festival ticket included",
+              "Hotel stay",
+              "Breakfast included",
             ],
           },
           {
@@ -293,11 +367,12 @@ export const categories: PlanCategory[] = [
             name: "3 nights + 3-Day Festival Ticket",
             price: 759,
             type: "composite",
+            description:
+              "Three-night stay with full festival access — room, ticket, and breakfast in one package.",
             includedItems: [
-              "3-Day Festival Ticket (wave at checkout)",
-              "3 hotel nights (twin/double, selected property)",
-              "Breakfast",
-              "Shuttle to festival (where offered)",
+              "Festival ticket included",
+              "Hotel stay",
+              "Breakfast included",
             ],
           },
         ],
@@ -342,6 +417,8 @@ export const categories: PlanCategory[] = [
             name: "Friday Locker",
             price: 18,
             type: "configurable_single",
+            description:
+              "Secure storage for Friday — stash layers, chargers, and merch so you travel light.",
             variantAxes: [LOCKER_SIZE_AXIS],
           },
           {
@@ -349,6 +426,8 @@ export const categories: PlanCategory[] = [
             name: "Weekend Locker",
             price: 38,
             type: "configurable_single",
+            description:
+              "Same locker all weekend — drop gear once and pick it up when you leave.",
             variantAxes: [LOCKER_SIZE_AXIS],
           },
         ],
@@ -368,6 +447,9 @@ export const categories: PlanCategory[] = [
             name: "Hoodie",
             price: 88,
             type: "configurable_single",
+            listingTag: "SOLD OUT",
+            description:
+              "Official heavyweight hoodie with festival artwork — unisex sizing.",
             variantAxes: [APPAREL_SIZE_AXIS],
           },
           {
@@ -375,6 +457,8 @@ export const categories: PlanCategory[] = [
             name: "T-Shirt",
             price: 42,
             type: "configurable_single",
+            description:
+              "Soft cotton tee with front and back graphics — a wearable souvenir.",
             variantAxes: [APPAREL_SIZE_AXIS],
           },
         ],

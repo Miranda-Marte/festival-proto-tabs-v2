@@ -1,16 +1,21 @@
 /* Figma EntityCard — color/layout; typography: typography.css tokens only */
-.card {
+/* Tokens compartidos: .card y superficies fuera de la card (p. ej. modal de detalles con .pill). */
+.card,
+.cardDesignTokens {
   --primary: #0a1f26;
   --slate: #546e7a;
   /* Etiquetas de sección (Wave, Origin, etc.) */
   --label-muted: #536b75;
-  --muted: #6b7280;
-  --border: #e5e7eb;
+  --muted: #536b75;
+  /* Borde un poco más legible que gray-200, sin peso visual */
+  --border: #d1d5db;
   --bg-soft: #f9fafb;
   /* Fever-style accent (chips selected, stepper +, CTA) */
   --entity-accent: #0079ca;
   --chip-border: #e0e0e0;
+}
 
+.card {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -22,10 +27,82 @@
   border-radius: 16px;
   background: #fff;
   border: 1px solid var(--border);
-  box-shadow:
-    0 1px 2px rgb(10 31 38 / 0.04),
-    0 8px 24px rgb(10 31 38 / 0.08);
   overflow: hidden;
+  /* Etiquetas listing: apilar bajo el título según ancho real de la card */
+  container-type: inline-size;
+  container-name: entity-card;
+  scroll-margin-top: calc(
+    var(--festival-nav-height, 4.75rem) + var(--sticky-tabs-height, 2.75rem) + 0.75rem
+  );
+}
+
+.card:focus {
+  outline: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--entity-accent);
+  outline-offset: 3px;
+}
+
+/* Producto agotado: superficie ligeramente atenuada (menos gris que antes) */
+.cardSoldOut {
+  --sold-out-text: #a1a7b3;
+  background: #fcfcfd;
+  border-color: #eceef2;
+}
+
+.cardSoldOut .imageWrapper {
+  background: #fcfcfd;
+}
+
+/* Foto agotada: un poco menos de apagado que antes */
+.cardSoldOut .imageStrip,
+.cardSoldOut .imageSinglePane {
+  filter: grayscale(0.92) contrast(0.72) brightness(1.03);
+}
+
+.cardSoldOut .title,
+.cardSoldOut .metaLine,
+.cardSoldOut .description,
+.cardSoldOut .axisLabel,
+.cardSoldOut .axisLabelProminent,
+.cardSoldOut .benefits,
+.cardSoldOut .benefits li::marker,
+.cardSoldOut .dependencyText,
+.cardSoldOut .moreDetailsLink,
+.cardSoldOut .moreDetailsLinkText,
+.cardSoldOut .moreDetailsLinkArrow,
+.cardSoldOut .originLabel,
+.cardSoldOut .originSelect,
+.cardSoldOut .price,
+.cardSoldOut .fees,
+.cardSoldOut .qtyValue,
+.cardSoldOut .soldOutPill {
+  color: var(--sold-out-text);
+}
+
+.cardSoldOut .moreDetailsLink:hover,
+.cardSoldOut .moreDetailsLink:hover .moreDetailsLinkText,
+.cardSoldOut .moreDetailsLink:hover .moreDetailsLinkArrow {
+  color: var(--sold-out-text);
+}
+
+.cardSoldOut .pill:disabled,
+.cardSoldOut .pill:disabled.pillSelected {
+  color: var(--sold-out-text);
+}
+
+.cardSoldOut .imageGalleryBadge {
+  color: var(--sold-out-text);
+  background: rgb(252 252 253 / 0.94);
+  border: 1px solid rgb(156 163 175 / 0.28);
+  backdrop-filter: blur(4px);
+}
+
+.cardSoldOut .galleryIcon {
+  opacity: 0.85;
+  filter: grayscale(1);
 }
 
 .imageWrapper {
@@ -38,7 +115,73 @@
   overflow: hidden;
 }
 
-/* Carrusel horizontal: deslizar para ver más fotos (sin modal) */
+/* Optional absolute corner on image (listing cards); partner hotel modal uses tags under title. */
+.imageTagsCorner {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  max-width: calc(100% - 5rem);
+  pointer-events: none;
+}
+
+.entityListingTag {
+  display: inline-block;
+  padding: 0.15rem 0.35rem;
+  border-radius: 3px;
+  font-size: 0.625rem;
+  line-height: 1.25;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  background: #fff;
+  border: 1px solid rgb(0 121 202 / 0.45);
+  color: var(--entity-accent);
+}
+
+.entityListingTagSellingFast {
+  color: #c2410c;
+  border-color: #ea580c;
+}
+
+.entityListingTagLimited {
+  color: #6d28d9;
+  border-color: #7c3aed;
+}
+
+/* Título + etiqueta listing: grid; etiqueta a la derecha; wrap en pantallas muy estrechas */
+.titleTagsWrap {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+  max-width: min(42%, 9.5rem);
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.titleTagsWrapTicketStub {
+  min-height: 1.5rem;
+  align-self: center;
+}
+
+.entityListingTagInTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-align: end;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* Carrusel: swipe horizontal; flechas; tap sin arrastre abre pantalla completa */
 .imageStrip {
   display: flex;
   flex-direction: row;
@@ -53,12 +196,34 @@
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+  cursor: grab;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
+.imageStrip:active {
+  cursor: grabbing;
+}
+
 .imageStrip::-webkit-scrollbar {
   display: none;
+}
+
+/* Una sola imagen: clic abre pantalla completa */
+.imageSinglePane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.imageSinglePane:focus-visible {
+  outline: 2px solid var(--entity-accent);
+  outline-offset: 2px;
 }
 
 .imageStrip:focus-visible {
@@ -88,30 +253,76 @@
   background: linear-gradient(160deg, #d1d5db 0%, #e5e7eb 45%, #f3f4f6 100%);
 }
 
+.carouselArrow {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  font-size: 1.35rem;
+  font-weight: var(--font-weight-light);
+  line-height: 1;
+  color: #fff;
+  background: rgb(10 31 38 / 0.52);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.carouselArrow:hover:not(:disabled) {
+  background: rgb(10 31 38 / 0.68);
+}
+
+.carouselArrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.carouselArrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.carouselArrowPrev {
+  left: 0.5rem;
+}
+
+.carouselArrowNext {
+  right: 0.5rem;
+}
+
 .imageGalleryBadge {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
-  z-index: 2;
+  left: auto;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.375rem;
-  font: inherit;
-  font-size: var(--type-tiny-size);
-  line-height: var(--type-tiny-line-height);
-  font-weight: var(--font-weight-bold);
+  gap: 0.2rem;
+  padding: 0.15rem 0.35rem;
+  border-radius: 3px;
+  font-size: 0.625rem;
+  line-height: 1.2;
+  font-weight: var(--font-weight-semibold);
   color: #fff;
-  background: rgb(10 31 38 / 0.72);
-  backdrop-filter: blur(4px);
+  border: none;
+  background: rgb(10 20 26 / 0.48);
+  backdrop-filter: blur(6px);
   pointer-events: none;
 }
 
 .galleryIcon {
   display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.65rem;
+  height: 0.65rem;
   flex-shrink: 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/%3E%3C/svg%3E")
     center / contain no-repeat;
@@ -122,23 +333,35 @@
   bottom: 0.5rem;
   left: 0;
   right: 0;
-  z-index: 2;
+  z-index: 4;
   display: flex;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 0.375rem;
+  align-items: center;
+  gap: 0.35rem;
   pointer-events: none;
 }
 
+/* Mismas rayas que el hero del festival (festival-gallery .dot) */
 .dotBtn {
-  width: 6px;
-  height: 6px;
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 2px;
   padding: 0;
   margin: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 1px;
   background: rgb(255 255 255 / 0.38);
   cursor: pointer;
   pointer-events: auto;
+  transition:
+    background 0.15s ease,
+    height 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.dotBtn:hover {
+  background: rgb(255 255 255 / 0.65);
 }
 
 .dotBtn:focus-visible {
@@ -148,7 +371,8 @@
 
 .dotBtnActive {
   background: #fff;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+  height: 3px;
+  opacity: 1;
 }
 
 .content {
@@ -160,6 +384,24 @@
   min-height: 0;
 }
 
+/* Festival tickets: el cuerpo (meta, etc.) estira; título + tag fijos; Wave alineado entre cards. */
+.contentTicketWaveLayout .lead {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.leadRestTicket {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contentTicketWaveLayout .footer {
+  margin-top: 0;
+}
+
 .lead {
   display: flex;
   flex-direction: column;
@@ -167,34 +409,101 @@
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.625rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  gap: 0.35rem 0.5rem;
+  align-items: start;
+  width: 100%;
 }
 
+/* Card estrecha (carrusel ~340px, etc.): tag en segunda fila bajo el título */
+@container entity-card (max-width: 480px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .titleTagsWrap,
+  .titleTagsWrapTicketStub {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    max-width: 100%;
+  }
+}
+
+/* Viewport estrecho: fallback si el motor no aplica bien @container */
+@media (max-width: 480px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .titleTagsWrap,
+  .titleTagsWrapTicketStub {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+    max-width: 100%;
+  }
+}
+
+/* Título de producto: 18px semibold (H4); máx. 2 líneas + ellipsis. */
 .title {
   margin: 0;
-  flex: 1 1 auto;
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
-  font-size: var(--type-h5-size);
-  line-height: var(--type-h5-line-height);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-line-height);
+  font-weight: var(--font-weight-semibold);
   color: var(--primary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-word;
 }
 
-.badge {
+.moreDetailsLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: var(--entity-accent);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+
+.moreDetailsLinkText {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.moreDetailsLinkArrow {
   flex-shrink: 0;
-  font-size: var(--type-tiny-size);
-  line-height: var(--type-tiny-line-height);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--primary);
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.375rem;
-  border: 1px solid var(--primary);
-  background: #fff;
+  font-size: 1em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.moreDetailsLink:hover,
+.moreDetailsLink:hover .moreDetailsLinkText,
+.moreDetailsLink:hover .moreDetailsLinkArrow {
+  color: #006bab;
+}
+
+.moreDetailsLink:focus-visible {
+  outline: 2px solid var(--entity-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .meta {
@@ -205,10 +514,17 @@
 
 .metaLine {
   margin: 0;
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line-height);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
   font-weight: var(--font-weight-regular);
-  color: var(--muted);
+  color: var(--label-muted);
+}
+
+.metaLineClamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 /* Mismo cuerpo tipográfico que la lista de camping (benefits) */
@@ -217,7 +533,15 @@
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line-height);
   font-weight: var(--font-weight-regular);
-  color: var(--muted);
+  color: var(--label-muted);
+}
+
+/* configurable_single: keep lineup copy to ~2 lines without changing card chrome */
+.descriptionClamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 /* Shuttle: ciudad (origen) en dropdown dentro de la card */
@@ -230,8 +554,8 @@
 }
 
 .originLabel {
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line-height);
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
   font-weight: var(--font-weight-bold);
   color: var(--label-muted);
 }
@@ -278,9 +602,18 @@
   min-width: 0;
 }
 
+/* Weekend, Wave, etc.: base/bold, gris — sin competir con el título (H4). */
 .axisLabel {
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line-height);
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
+  font-weight: var(--font-weight-bold);
+  color: var(--label-muted);
+}
+
+.axisLabelProminent {
+  /* Misma jerarquía que .axisLabel (compatibilidad de clases en TSX). */
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
   font-weight: var(--font-weight-bold);
   color: var(--label-muted);
 }
@@ -361,6 +694,23 @@
   border-color: #006bab;
 }
 
+/* Disabled / sold-out chips: fondo un poco más claro que el gris anterior */
+.pill:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+  border: none;
+  box-shadow: none;
+  background: #f8f9fa;
+  color: #a3a9b5;
+  font-weight: var(--font-weight-regular);
+}
+
+.pill:disabled.pillSelected {
+  background: #f8f9fa;
+  border: none;
+  color: #a3a9b5;
+}
+
 .benefitsBlock {
   display: flex;
   flex-direction: column;
@@ -375,7 +725,7 @@
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line-height);
   font-weight: var(--font-weight-regular);
-  color: var(--muted);
+  color: var(--label-muted);
 }
 
 .benefits li {
@@ -383,7 +733,20 @@
 }
 
 .benefits li::marker {
-  color: var(--muted);
+  color: var(--label-muted);
+}
+
+.benefitsPreview {
+  margin: 0.15rem 0 0;
+}
+
+/* Con aviso de dependencia: el bloque sube para alinear con otras cards de la misma fila (footer sin margin-top:auto). */
+.content:has(.dependency) .dependency {
+  margin-top: auto;
+}
+
+.content:has(.dependency) .footer {
+  margin-top: 0;
 }
 
 .dependency {
@@ -392,20 +755,12 @@
   background: var(--bg-soft);
 }
 
-.dependencyTitle {
-  margin: 0 0 0.25rem;
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line-height);
-  font-weight: var(--font-weight-bold);
-  color: var(--muted);
-}
-
 .dependencyText {
   margin: 0;
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line-height);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
   font-weight: var(--font-weight-regular);
-  color: var(--muted);
+  color: var(--label-muted);
 }
 
 .footer {
@@ -471,17 +826,18 @@
 }
 
 .price {
-  font-size: var(--type-h3-size);
-  line-height: var(--type-h3-line-height);
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line-height);
   font-weight: var(--font-weight-bold);
   color: var(--primary);
+  letter-spacing: -0.02em;
 }
 
 .fees {
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line-height);
+  font-size: var(--type-tiny-size);
+  line-height: var(--type-tiny-line-height);
   font-weight: var(--font-weight-regular);
-  color: var(--muted);
+  color: var(--label-muted);
 }
 
 .actionsRow {
@@ -546,10 +902,10 @@
 
 .qtyBtnMinus:disabled {
   background: #ececec;
-  color: #9ca3af;
+  color: var(--label-muted);
   cursor: not-allowed;
   opacity: 1;
-  -webkit-text-fill-color: #9ca3af;
+  -webkit-text-fill-color: var(--label-muted);
 }
 
 .qtyBtnPlus {
@@ -572,6 +928,28 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--primary);
+}
+
+/* Sustituye al stepper cuando el producto está agotado (sin tag en cabecera) */
+.soldOutPill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  box-sizing: border-box;
+  border: 1px solid #ebe9e8;
+  border-radius: 9999px;
+  background: #fafaf9;
+  font: inherit;
+  font-size: var(--type-caption-size);
+  line-height: 1.2;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a3a9b5;
+  user-select: none;
 }
 
 .cta {
@@ -604,4 +982,15 @@
 
 .cta:active {
   transform: scale(0.98);
+}
+
+.cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #9ca3af;
+  transform: none;
+}
+
+.cta:disabled:hover {
+  background: #9ca3af;
 }

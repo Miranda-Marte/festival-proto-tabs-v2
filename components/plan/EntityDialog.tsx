@@ -12,7 +12,14 @@ interface EntityDialogProps {
   title: string;
   variant: OverlayVariant;
   children: ReactNode;
+  /** Add line + dismiss overlay (parent should call onClose / setOpen(false) here). */
   onAddToCart: () => void;
+  /** When false, footer is Close only (details placeholder; header × still closes). */
+  footerShowsAddToCart?: boolean;
+  /** When false, no footer bar (×, Escape y backdrop siguen cerrando). */
+  showFooter?: boolean;
+  /** e.g. screen-reader-only title when the visible title is rendered in the body. */
+  titleClassName?: string;
 }
 
 export function EntityDialog({
@@ -22,7 +29,11 @@ export function EntityDialog({
   variant,
   children,
   onAddToCart,
+  footerShowsAddToCart = true,
+  showFooter = true,
+  titleClassName,
 }: EntityDialogProps) {
+  const showAddToCart = footerShowsAddToCart;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -56,7 +67,14 @@ export function EntityDialog({
       >
         <div className={styles.overlayHeader}>
           <span className={styles.overlayHeaderSpacer} aria-hidden />
-          <h2 id="entity-dialog-title" className={styles.overlayTitle}>
+          <h2
+            id="entity-dialog-title"
+            className={
+              titleClassName
+                ? `${styles.overlayTitle} ${titleClassName}`
+                : styles.overlayTitle
+            }
+          >
             {title}
           </h2>
           <button
@@ -69,33 +87,60 @@ export function EntityDialog({
           </button>
         </div>
         <div className={styles.overlayBody}>{children}</div>
-        <div
-          className={
-            variant === "sheet"
-              ? `${styles.overlayFooter} ${styles.overlayFooterSheet}`
-              : `${styles.overlayFooter} ${styles.overlayFooterModal}`
-          }
-        >
-          {variant === "modal" ? (
-            <button
-              type="button"
-              className={styles.overlayFooterBtnSecondary}
-              onClick={onClose}
-            >
-              Close
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className={styles.overlayFooterBtnPrimary}
-            onClick={() => {
-              onAddToCart();
-              onClose();
-            }}
+        {showFooter ? (
+          <div
+            className={
+              variant === "sheet"
+                ? `${styles.overlayFooter} ${styles.overlayFooterSheet}`
+                : `${styles.overlayFooter} ${styles.overlayFooterModal}`
+            }
           >
-            Add to cart
-          </button>
-        </div>
+            {variant === "modal" ? (
+              showAddToCart ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.overlayFooterBtnSecondary}
+                    onClick={onClose}
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.overlayFooterBtnPrimary}
+                    onClick={onAddToCart}
+                  >
+                    Add to cart
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.overlayFooterBtnSecondary}
+                  onClick={onClose}
+                >
+                  Close
+                </button>
+              )
+            ) : showAddToCart ? (
+              <button
+                type="button"
+                className={styles.overlayFooterBtnPrimary}
+                onClick={onAddToCart}
+              >
+                Add to cart
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={styles.overlayFooterBtnPrimary}
+                onClick={onClose}
+              >
+                Close
+              </button>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

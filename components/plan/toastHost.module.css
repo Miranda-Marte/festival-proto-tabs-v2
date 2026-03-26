@@ -1,12 +1,18 @@
-/* Contenedor fijo: debajo de nav + tabs (toast en body; no hereda .planPage) */
+/*
+ * Móvil: fixed abajo a la derecha (viewport).
+ * Desktop: portal bajo el carrito (#desktop-toast-portal-root) — .hostDesktop flujo normal.
+ * Entrada/salida: translateX en AddToCartToast (por la derecha).
+ */
 
 .host {
   position: fixed;
   z-index: 1200;
-  top: calc(4.75rem + 2.75rem + 0.75rem);
-  left: 50%;
-  transform: translateX(-50%);
+  right: 1rem;
+  left: auto;
   pointer-events: none;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
   max-width: min(22rem, calc(100vw - 2rem));
   width: max-content;
 }
@@ -15,13 +21,25 @@
   pointer-events: auto;
 }
 
+/* Desktop: anclado bajo el panel del carrito (misma columna) */
+.hostDesktop {
+  position: static;
+  z-index: 1;
+  right: auto;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  width: 100%;
+  max-width: none;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* Móvil: encima de la barra inferior de checkout */
 @media (max-width: 900px) {
   .host {
-    top: calc(4.75rem + 2.75rem + 0.5rem);
-    left: 1rem;
-    right: 1rem;
-    transform: none;
-    width: auto;
-    max-width: none;
+    top: auto;
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 }

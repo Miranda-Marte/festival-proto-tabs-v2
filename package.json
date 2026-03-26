@@ -5,13 +5,14 @@
   "scripts": {
     "clean": "rm -rf .next",
     "kill:3000": "bash -c 'PIDS=$(lsof -ti :3000 2>/dev/null); [ -n \"$PIDS\" ] && kill -9 $PIDS && echo \"Puerto 3000 liberado\" || echo \"Puerto 3000 libre\"'",
-    "dev": "WATCHPACK_POLLING=true next dev --hostname 0.0.0.0 --port 3000",
-    "dev:fix": "npm run kill:3000 && npm run dev",
-    "dev:turbo": "WATCHPACK_POLLING=true next dev --turbo --hostname 0.0.0.0 --port 3000",
+    "kill:3001": "bash -c 'PIDS=$(lsof -ti :3001 2>/dev/null); [ -n \"$PIDS\" ] && kill -9 $PIDS && echo \"Puerto 3001 liberado\" || echo \"Puerto 3001 libre\"'",
+    "dev": "WATCHPACK_POLLING=true next dev --hostname 0.0.0.0 --port 3001",
+    "dev:fix": "npm run kill:3001 && npm run dev",
+    "dev:turbo": "WATCHPACK_POLLING=true next dev --turbo --hostname 0.0.0.0 --port 3001",
     "dev:fresh": "npm run clean && npm run dev",
     "rebuild": "npm run clean && npm run build",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --hostname 0.0.0.0 --port 3001",
     "lint": "next lint"
   },
   "dependencies": {

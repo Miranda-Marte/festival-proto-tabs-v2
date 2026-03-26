@@ -1,8 +1,13 @@
 /* Plan page — Fever-style two-column + carousels */
 
 .planPage {
-  /* Height of sticky navbar — used so tabs+cart bar stick below it */
-  --festival-nav-height: 4.75rem;
+  /*
+   * Desktop: padding .inner + alto del input de búsqueda (padding + línea + bordes) + borde .planStickyNav.
+   * Debe coincidir con la altura real del bloque sticky; si es mayor, queda hueco blanco bajo el nav al fijar tabs.
+   */
+  --festival-nav-height: calc(
+    0.875rem + 0.875rem + 1.4rem + var(--type-small-line-height) + 2px + 1px
+  );
   /* Altura aproximada de la fila de tabs (scroll horizontal) */
   --sticky-tabs-height: 2.75rem;
 
@@ -19,7 +24,17 @@
   min-width: 0;
 }
 
-/* Mobile: nav → hero → título → tabs → main */
+/*
+ * Móvil: altura real del header (padding + fila de iconos) + borde inferior de .planStickyNav.
+ * Si --festival-nav-height es mayor que el nav, al hacer sticky las tabs quedan con un hueco blanco.
+ */
+@media (max-width: 900px) {
+  .planPage {
+    --festival-nav-height: calc(0.65rem + 2.75rem + 0.65rem + 1px);
+  }
+}
+
+/* Mobile: nav → shell (hero + título + tabs + main) */
 .planStickyNav {
   order: 1;
   flex: 0 0 auto;
@@ -31,44 +46,153 @@
   box-sizing: border-box;
 }
 
-.planGallerySlot {
-  order: 2;
-  min-width: 0;
+/* Hero grid: dentro de .planDesktopShell — misma anchura que carrusel Regular tickets (columna main) */
+
+/* Título: dentro de .planDesktopShell para alinear con grid (tabs + contenido + carrito) */
+.planTitleSlot {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 0 0;
 }
 
-.planTitleSlot {
+/*
+ * Desktop: grid — fila 1 = tabs | carrito (misma altura inicial); fila 2 = contenido | carrito (columna derecha en rowspan).
+ * El carrito empieza alineado arriba con las tabs; sticky comparte top con la barra de tabs.
+ */
+.planDesktopShell {
   order: 3;
-  box-sizing: border-box;
-  max-width: 1280px;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  margin: 0 auto;
-  padding: 1rem 1rem 0;
   min-width: 0;
+  box-sizing: border-box;
 }
 
 .planTabsSlot {
-  order: 4;
   flex: 0 0 auto;
   position: sticky;
   top: var(--festival-nav-height);
   z-index: 99;
-  background: #fff;
+  background: #f6f7f7;
   min-width: 0;
   box-sizing: border-box;
   width: 100%;
+  margin-top: 0;
+  /* Línea inferior alineada con el borde del grid (misma anchura que la columna de contenido) */
+  align-self: stretch;
 }
 
 .planMainShell {
-  order: 5;
   flex: 1 1 auto;
   position: relative;
-  max-width: 1280px;
-  width: 100%;
-  margin: 0 auto;
-  /* Separación tabs → primera fila de contenido (pills): 16px */
-  padding: 16px 1rem 2.5rem;
   min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 0 auto;
+  /* Separación tabs → primera fila de contenido (título de categoría / chips) */
+  padding: 28px 1rem 2.5rem;
+}
+
+@media (min-width: 901px) {
+  .planDesktopShell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "hero ."
+      "planTitle planTitle"
+      "tabs cart"
+      "main cart";
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1rem;
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* Sin carrito: una columna; el contenido usa todo el ancho sin hueco a la derecha */
+  .planDesktopShell[data-has-cart="false"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "hero"
+      "planTitle"
+      "tabs"
+      "main";
+  }
+
+  .planHeroSlot {
+    grid-area: hero;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding-top: 0.75rem;
+  }
+
+  .planTitleSlot {
+    grid-area: planTitle;
+    padding: 1.25rem 0 0;
+  }
+
+  .planTabsSlot {
+    grid-area: tabs;
+    width: auto;
+  }
+
+  .planMainShell {
+    grid-area: main;
+    max-width: none;
+    margin: 0;
+    padding: 28px 0 2.5rem;
+  }
+
+  .planCartColumn {
+    grid-area: cart;
+    /* Hero y título en filas 1–2; carrito alineado con tabs + contenido */
+    grid-row: 3 / -1;
+    position: sticky;
+    top: var(--festival-nav-height);
+    z-index: 89;
+    align-self: start;
+  }
+
+  /* La columna de tabs ya está acotada; el inner no debe limitarse a 1280 otra vez */
+  .planDesktopShell .tabsBarInner {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Entrada suave del panel de carrito al añadir el primer ítem */
+  .cartPanelReveal {
+    animation: planCartPanelIn 0.38s ease-out both;
+  }
+
+}
+
+@keyframes planCartPanelIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+  .cartPanelReveal {
+    animation: none;
+  }
 }
 
 /*
@@ -113,18 +237,26 @@
 }
 
 .planCartColumn {
-  position: sticky;
-  top: calc(var(--festival-nav-height) + var(--sticky-tabs-height));
-  z-index: 89;
   width: 100%;
   min-width: 0;
+}
+
+@media (min-width: 901px) {
+  .planDesktopToastHost {
+    width: 100%;
+    min-width: 0;
+    margin-top: 0.75rem;
+  }
 }
 
 .stickyTabsBar {
   position: relative;
   margin: 0;
   padding: 0;
-  background: #fff;
+  background: #f6f7f7;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .tabsBarInner {
@@ -147,18 +279,18 @@
   }
 
   /*
-   * Título del festival + columnas de contenido: 16px a izq/dcha.
-   * Nav, hero y barra de tabs siguen a ancho completo.
+   * Hero a ancho completo (solo imagen en móvil). Título + contenido: 16px.
    */
   .planTitleSlot {
     padding-left: 16px;
     padding-right: 16px;
-    padding-top: 1rem;
+    padding-top: 1.25rem;
   }
 
   .planMainShell {
     padding-left: 16px;
     padding-right: 16px;
+    padding-top: 1.25rem;
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
@@ -168,15 +300,17 @@
   line-height: var(--type-h2-line-height);
   font-weight: var(--font-weight-bold);
   color: #0a0a0a;
-  margin: 0 0 1rem;
+  margin: 0 0 1.5rem;
   letter-spacing: -0.02em;
 }
 
-/* Horizontal tabs: base line, active blue underline; scroll when overflow */
+/* Horizontal tabs: sin línea bajo toda la barra; solo el ítem activo lleva trazo azul */
 .tabsNav {
   margin: 0;
+  width: 100%;
+  box-sizing: border-box;
   border-bottom: none;
-  background: #fff;
+  background: #f6f7f7;
 }
 
 .tabsScroll {
@@ -209,15 +343,24 @@
 
 .tabsLink {
   display: block;
+  width: 100%;
+  margin: 0;
   padding: 0.625rem 1rem;
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line-height);
+  font: inherit;
+  font-size: calc(var(--type-small-size) + 2pt);
+  line-height: calc(var(--type-small-line-height) + 2pt);
   font-weight: var(--font-weight-regular);
   color: #4b5563;
   text-decoration: none;
+  text-align: inherit;
   white-space: nowrap;
+  background: transparent;
+  border: none;
   border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  box-sizing: border-box;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
   transition:
     color 0.12s ease,
     border-color 0.12s ease;
@@ -234,10 +377,28 @@
 }
 
 .categorySection {
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
   scroll-margin-top: calc(
     var(--festival-nav-height) + var(--sticky-tabs-height) + 0.75rem
   );
+}
+
+/* Título de categoría: 18px semibold (alineado con títulos de card) */
+.categoryHeading {
+  margin: 0 0 1.25rem;
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: #0a1f26;
+}
+
+/* Título del subbloque / carrusel — más discreto que el h2 de categoría, pero legible */
+.groupCarouselTitle {
+  margin: 0 0 1rem;
+  font-size: var(--type-h5-size);
+  line-height: var(--type-h5-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: #0a1f26;
 }
 
 .groupBlock {
@@ -248,10 +409,24 @@
   margin-bottom: 0;
 }
 
+/* Vista "All": un carrusel por grupo, apilados */
+.groupStackAll {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.groupStackAll .groupBlock {
+  margin-bottom: 0;
+}
+
 /* Filtro por grupo dentro de la categoría (no es navegación principal) */
 .groupChipsWrap {
-  margin: 0 0 1rem;
+  margin: 0 0 1.5rem;
   min-width: 0;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e8e8e8;
 }
 
 .groupChipsScroll {
@@ -300,8 +475,8 @@
 }
 
 .groupChip:hover:not(:disabled) {
-  background: rgb(0 121 202 / 0.06);
-  border-color: rgb(0 121 202 / 0.35);
+  background: rgb(10 31 38 / 0.06);
+  border-color: #0a0a0a;
   color: #0a0a0a;
 }
 
@@ -332,12 +507,72 @@
 .groupCarouselOuter {
   position: relative;
   width: 100%;
+  /* Flechas alineadas al alto real del carril (sin padding extra bajo el track) */
+  isolation: isolate;
+}
+
+/*
+ * Difuminado lateral (solo desktop / tablet ancha): en móvil se oculta;
+ * el peek de la siguiente card se reserva con el ancho del slide (~76,9% ≈ 30% de la siguiente card visible).
+ */
+.groupCarouselOuter[data-scrollable="true"]::before,
+.groupCarouselOuter[data-scrollable="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(3rem, 14%);
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.22s ease;
+}
+
+.groupCarouselOuter[data-scrollable="true"]::before {
+  left: 0;
+  background: linear-gradient(to right, #fff 30%, transparent 100%);
+  opacity: 1;
+}
+
+.groupCarouselOuter[data-scrollable="true"][data-at-start="true"]::before {
+  opacity: 0;
+}
+
+.groupCarouselOuter[data-scrollable="true"]::after {
+  right: 0;
+  background: linear-gradient(to left, #fff 30%, transparent 100%);
+  opacity: 1;
+}
+
+.groupCarouselOuter[data-scrollable="true"][data-at-end="true"]::after {
+  opacity: 0;
 }
 
 .groupCarouselSingle {
   display: block;
   width: var(--plan-card-width);
   max-width: var(--plan-card-width);
+}
+
+/*
+ * Pila vertical (móvil, grupos con ≤3 ítems): mismo ancho de card, sin carrusel horizontal.
+ * No depende de filtros; solo del tamaño del grupo.
+ */
+.groupCarouselStack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.carouselSlideStack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
 /* Dos cards: ancho fijo por columna + caja al ancho del contenido → alineadas a la izda como cuadrícula */
@@ -365,7 +600,6 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 0.5rem;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 0 0.5rem;
   -webkit-overflow-scrolling: touch;
@@ -379,40 +613,58 @@
 }
 
 .carouselSlidePair {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
   width: var(--plan-card-width);
   max-width: var(--plan-card-width);
   box-sizing: border-box;
   justify-self: start;
+  align-self: stretch;
 }
 
 .carouselSlideMany {
   --carousel-gap: 0.75rem;
 
+  display: flex;
+  flex-direction: column;
   flex: 0 0 auto;
+  align-self: stretch;
   width: var(--plan-card-width);
   min-width: 0;
+  min-height: 0;
   scroll-snap-align: start;
 }
 
 .carouselSlideInner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
 }
 
 .carouselSlideInner :global(article) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   max-width: 100% !important;
   width: 100% !important;
   min-width: 0;
 }
 
-/* Móvil: una card a ancho de pantalla; reglas tras los estilos base del carrusel */
+/*
+ * Móvil — carrusel horizontal (≥4 ítems en grupo): separación entre cards; peek ~30% segunda card
+ * (ancho slide ≈ 100%/1.3 del carril). Sin degradados laterales.
+ * Grupos ≤3 ítems usan .groupCarouselStack (pila), no este bloque.
+ */
 @media (max-width: 900px) {
   .planMainColumn {
     --plan-card-width: 100%;
   }
 
-  /* Respeta el padding horizontal 16px del contenido principal */
   .groupCarouselOuter {
     margin-inline: 0;
     width: 100%;
@@ -420,29 +672,49 @@
     box-sizing: border-box;
   }
 
+  .groupCarouselOuter[data-scrollable="true"]::before,
+  .groupCarouselOuter[data-scrollable="true"]::after {
+    display: none;
+  }
+
+  /* Menos aire vertical entre bloques de categoría / grupos */
+  .categorySection {
+    margin-bottom: 1.75rem;
+  }
+
+  .groupStackAll {
+    gap: 1.25rem;
+  }
+
+  .groupCarouselTitle {
+    margin-bottom: 0.75rem;
+  }
+
+  .groupChipsWrap {
+    margin-bottom: 1.125rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .groupCarouselStack {
+    gap: 0.625rem;
+  }
+
   .groupCarouselMany {
-    gap: 0;
+    gap: 0.75rem;
     width: 100%;
-    scroll-padding-inline: 0;
+    scroll-padding-inline: 0 0.5rem;
   }
 
   .carouselSlideMany {
-    flex: 0 0 100%;
-    width: 100%;
-    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 calc(100% / 1.3 - 0.375rem);
+    align-self: stretch;
+    width: calc(100% / 1.3 - 0.375rem);
+    max-width: calc(100% / 1.3 - 0.375rem);
     min-width: 0;
-  }
-
-  .groupCarouselTwo {
-    grid-template-columns: 1fr;
-    row-gap: 0.75rem;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .carouselSlidePair {
-    width: 100%;
-    max-width: 100%;
+    min-height: 0;
+    scroll-snap-align: start;
   }
 
   .groupCarouselSingle {
@@ -451,11 +723,49 @@
   }
 }
 
-/* Prev / next — carrusel de cards (3+) */
+/*
+ * Tablet (p. ej. iPad vertical): mismo peek que móvil (~30% segunda card);
+ * no forzar --plan-card-width al ancho del slide para no pisar el carrusel.
+ */
+@media (min-width: 600px) and (max-width: 900px) {
+  .planMainColumn {
+    --plan-card-width: min(
+      340px,
+      calc((100% - 0.75rem) / 1.5)
+    );
+  }
+
+  @supports (container-type: inline-size) {
+    .planMainColumn {
+      --plan-card-width: min(
+        340px,
+        calc((100cqi - 0.75rem) / 1.5)
+      );
+    }
+  }
+
+  .groupCarouselMany {
+    gap: 0.75rem;
+    scroll-padding-inline: 0 0.5rem;
+  }
+
+  .carouselSlideMany {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 calc(100% / 1.3 - 0.375rem);
+    align-self: stretch;
+    width: calc(100% / 1.3 - 0.375rem);
+    max-width: calc(100% / 1.3 - 0.375rem);
+    min-width: 0;
+    min-height: 0;
+    scroll-snap-align: start;
+  }
+}
+
+/* Prev / next — carrusel de cards (3+); centro vertical en el carril; next anclada al borde derecho del contenedor */
 .carouselNavBtn {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
   z-index: 3;
   width: 2.5rem;
   height: 2.5rem;
@@ -485,12 +795,20 @@
   cursor: not-allowed;
 }
 
+.carouselNavBtn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
 .carouselNavPrev {
-  left: 0.25rem;
+  left: 0;
+  transform: translate(-50%, -50%);
 }
 
 .carouselNavNext {
-  right: 0.25rem;
+  right: 0;
+  /* Centro del círculo sobre el borde derecho del contenedor */
+  transform: translate(50%, -50%);
 }
 
 @media (max-width: 640px) {
@@ -500,11 +818,13 @@
   }
 
   .carouselNavPrev {
-    left: 0.1rem;
+    left: 0;
+    transform: translate(-50%, -50%);
   }
 
   .carouselNavNext {
-    right: 0.1rem;
+    right: 0;
+    transform: translate(50%, -50%);
   }
 }
 
@@ -594,7 +914,8 @@
 .overlayRoot {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  /* Por encima del carrusel / galería (1100) y del carrito sticky; por debajo del toast (1200) */
+  z-index: 1150;
 }
 
 .overlayRootModal {
@@ -636,6 +957,22 @@
   overflow: hidden;
 }
 
+/* Wide modals: hotel configure + product details (≈900–1100px, ~80–90vh, body scrolls) */
+.overlayPanel.overlayModal:has(.hotelConfigureRoot),
+.overlayPanel.overlaySheet:has(.hotelConfigureRoot),
+.overlayPanel.overlayModal:has(.detailsModalRoot),
+.overlayPanel.overlaySheet:has(.detailsModalRoot) {
+  width: 100%;
+  max-width: min(1100px, calc(100vw - 1.5rem));
+  max-height: min(88vh, 960px);
+  min-height: 0;
+}
+
+.overlayBody:has(.hotelConfigureRoot),
+.overlayBody:has(.detailsModalRoot) {
+  padding: 1.75rem 2rem 1.5rem;
+}
+
 .overlaySheet {
   width: calc(100% - 1rem);
   max-width: 100%;
@@ -646,6 +983,7 @@
 }
 
 .overlayHeader {
+  position: relative;
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr) 2.5rem;
   align-items: center;
@@ -666,6 +1004,18 @@
   margin: 0;
   text-align: center;
   color: #0a0a0a;
+}
+
+.overlayTitleSrOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
 
 .overlayClose {
@@ -715,8 +1065,104 @@
   color: #555;
 }
 
+.detailsModalRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.detailsModalTitle {
+  margin: 0;
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+}
+
+.detailsModalHero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(40vh, 360px);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 0;
+  background: #f4f4f5;
+}
+
+.detailsModalImage {
+  object-fit: cover;
+}
+
+.detailsModalLead {
+  margin: 0;
+  color: #3f3f46;
+}
+
+.detailsModalSection {
+  margin: 0;
+}
+
+/* Modal-only: subsection titles (details, hotel configure, quantity row) */
+.modalSubsectionHeading {
+  display: block;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+  letter-spacing: -0.01em;
+}
+
+.detailsModalFeatures {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #3f3f46;
+}
+
+.detailsModalFeatures li {
+  margin-bottom: 0.35rem;
+}
+
+.detailsModalFeatures li:last-child {
+  margin-bottom: 0;
+}
+
+.detailsModalImportant {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #3f3f46;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+}
+
+.detailsModalImportant li {
+  margin-bottom: 0.35rem;
+}
+
+.detailsModalImportant li:last-child {
+  margin-bottom: 0;
+}
+
 .modalVariantBlock {
   margin: 0;
+}
+
+/* Stepper de cantidad en modal (mismo patrón que la card), encima del footer CTA */
+.modalQuantityRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e8e8e8;
+  flex-shrink: 0;
+}
+
+.modalQuantityRow .modalSubsectionHeading {
+  margin-bottom: 0;
 }
 
 .overlayFooter {
@@ -798,6 +1244,27 @@
 .overlayFooterSheet .overlayFooterBtnPrimary {
   width: 100%;
   justify-content: center;
+}
+
+/* Hotel + details modal: Close left (secondary), Add to cart right (primary) */
+.overlayPanel:has(.hotelConfigureRoot) .overlayFooterModal,
+.overlayPanel:has(.detailsModalRoot) .overlayFooterModal {
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  border-top: 1px solid #e8e8e8;
+}
+
+.overlayPanel:has(.hotelConfigureRoot) .overlayFooterBtnPrimary,
+.overlayPanel:has(.detailsModalRoot) .overlayFooterBtnPrimary {
+  min-width: 10.5rem;
+  min-height: 52px;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
 }
 
 /* Shuttle modal — 2 pasos: salida / regreso (chips horizontales tipo carrusel) */
@@ -900,4 +1367,670 @@
   line-height: var(--type-caption-line-height);
   font-weight: var(--font-weight-regular);
   color: #6b7280;
+}
+
+/* —— Collapsible list (amenities, long benefits) —— */
+.collapsibleList {
+  margin: 0;
+  min-width: 0;
+}
+
+.collapsibleListInner {
+  position: relative;
+}
+
+.collapsibleListInnerCollapsed::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2rem;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0), #fff);
+  pointer-events: none;
+}
+
+.collapsibleListInnerOpen::after {
+  display: none;
+}
+
+.collapsibleListUl {
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style-type: disc;
+  color: #3f3f46;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+}
+
+.collapsibleListUlClamp2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.collapsibleListUlClamp3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.collapsibleListUlClamp5 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+.collapsibleListLi {
+  margin-bottom: 0.2rem;
+}
+
+.collapsibleListToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: var(--dialog-accent, #0079ca);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.collapsibleListChevronDown,
+.collapsibleListChevronUp {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  flex-shrink: 0;
+}
+
+.collapsibleListChevronDown {
+  transform: rotate(45deg);
+  margin-bottom: 0.1rem;
+}
+
+.collapsibleListChevronUp {
+  transform: rotate(-135deg);
+  margin-bottom: -0.05rem;
+}
+
+.collapsibleListToggle:focus-visible {
+  outline: 2px solid var(--dialog-accent, #0079ca);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* —— Partner hotel configure modal body —— */
+.hotelConfigureRoot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.hotelConfigureHotelName {
+  margin: 0.5rem 0 0;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+}
+
+.hotelConfigureSubhead {
+  margin: 0.35rem 0 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #536b75;
+}
+
+.hotelConfigureRating {
+  margin: 0.25rem 0 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #0a0a0a;
+}
+
+.hotelConfigureAddress {
+  margin: 0.35rem 0 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #3f3f46;
+}
+
+.hotelConfigureMapLink {
+  color: var(--dialog-accent, #0079ca);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.hotelConfigureMapLink:hover {
+  color: #006bab;
+}
+
+.hotelConfigureHeroSlot {
+  margin: 0;
+}
+
+.hotelConfigureHeroFrame {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.hotelConfigureHeroTitleBelow {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+}
+
+/* Mismas etiquetas listing que en cards, bajo el título (alineadas con el bloque de precio) */
+.hotelConfigureTitleTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0;
+  min-width: 0;
+}
+
+.hotelConfigureKeyBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+}
+
+.hotelConfigureGuests {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #e8e8e8;
+}
+
+/* Título + descripción (mismo bloque que el mock) */
+.hotelConfigureGuestsHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.hotelConfigureGuestsHeader .modalSubsectionHeading {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.hotelConfigureGuestsLead {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #71717a;
+}
+
+/* Móvil: listado vertical; ≥768px: tres columnas en línea (mock) */
+.hotelConfigureGuestsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.85rem;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .hotelConfigureGuestsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem;
+    align-items: center;
+  }
+}
+
+/* Por fila: etiquetas a la izquierda, stepper alineado a la derecha (misma columna en móvil y en grid desktop) */
+.hotelGuestStepperRow {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.hotelGuestStepperTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.hotelGuestStepperQtyWrap {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.hotelGuestStepperLabel {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: #475569;
+}
+
+.hotelGuestStepperHint {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #64748b;
+}
+
+/* HotelImageStrip — hero + room carousels */
+.hotelStripWrapHero {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f4f5;
+}
+
+.hotelStripHero {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: 100%;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pinch-zoom;
+  cursor: grab;
+  scrollbar-width: none;
+}
+
+.hotelStripHero:active {
+  cursor: grabbing;
+}
+
+.hotelStripHero::-webkit-scrollbar {
+  display: none;
+}
+
+.hotelStripSlideHero {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  aspect-ratio: 21 / 9;
+  max-height: 176px;
+  scroll-snap-align: start;
+}
+
+.hotelStripWrapRoom {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.hotelStripRoom {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pinch-zoom;
+  cursor: grab;
+  scrollbar-width: none;
+}
+
+.hotelStripRoom:active {
+  cursor: grabbing;
+}
+
+.hotelStripRoom::-webkit-scrollbar {
+  display: none;
+}
+
+.hotelStripSlideRoom {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  height: 100%;
+  min-height: 200px;
+  max-height: 240px;
+  scroll-snap-align: start;
+}
+
+.hotelStripImg {
+  object-fit: cover;
+}
+
+.hotelStripNav {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  transform: translateY(-50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #fff;
+  background: rgb(10 31 38 / 0.5);
+  cursor: pointer;
+}
+
+.hotelStripNav:hover:not(:disabled) {
+  background: rgb(10 31 38 / 0.65);
+}
+
+.hotelStripNav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.hotelStripNavPrev {
+  left: 0.65rem;
+}
+
+.hotelStripNavNext {
+  right: 0.65rem;
+}
+
+.hotelConfigureLead {
+  margin: 0;
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #3f3f46;
+}
+
+.hotelConfigurePriceRow {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.35rem;
+  min-width: 0;
+}
+
+.hotelConfigurePriceValue {
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line-height);
+  font-weight: var(--font-weight-bold);
+  color: var(--primary);
+  letter-spacing: -0.02em;
+}
+
+.hotelConfigurePriceNight {
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: #0a0a0a;
+}
+
+.hotelConfigureCancellationTag {
+  display: inline-block;
+  margin: 0;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-semibold);
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.hotelConfigureAmenities {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #e8e8e8;
+}
+
+.hotelConfigureRoomList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  margin-top: 1.5rem;
+  padding: 1.35rem 1rem 1.25rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fafc 0%, #f4f4f5 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+}
+
+/* Mobile: media arriba + contenido abajo (vertical). Desktop: fila imagen | contenido (ver media query al final). */
+.hotelRoomCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  border: 2px solid #e8e8e8;
+  border-radius: 14px;
+  background: #fff;
+  min-width: 0;
+  align-items: stretch;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+.hotelRoomCard:hover {
+  border-color: #d4d4d8;
+}
+
+.hotelRoomCardSelected {
+  border-color: var(--dialog-accent, #0079ca);
+  background: #f0f8fd;
+  box-shadow: 0 2px 8px rgb(0 121 202 / 0.12);
+}
+
+.hotelRoomCardInactive {
+  opacity: 0.82;
+}
+
+.hotelRoomCardInactive .hotelRoomCardMedia {
+  opacity: 0.92;
+}
+
+.hotelRoomCardMedia {
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
+  aspect-ratio: 16 / 10;
+  max-height: min(52vw, 260px);
+  min-height: 0;
+  align-self: stretch;
+  border-radius: 0;
+  overflow: hidden;
+  background: #e5e7eb;
+}
+
+/* Strip de fotos: rellena el bloque (antes min-height 200px rompía el layout en columna) */
+.hotelRoomCardMedia .hotelStripWrapRoom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
+}
+
+.hotelRoomCardMedia .hotelStripRoom {
+  min-height: 0;
+  height: 100%;
+}
+
+.hotelRoomCardMedia .hotelStripSlideRoom {
+  min-height: 0;
+  height: 100%;
+  max-height: none;
+}
+
+.hotelRoomCardBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  justify-content: flex-start;
+  padding: 1rem 1.15rem 1.25rem;
+  box-sizing: border-box;
+}
+
+.hotelRoomCardTitle {
+  margin: 0;
+  font-size: var(--type-base-size);
+  line-height: var(--type-base-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a0a0a;
+}
+
+.hotelRoomCardDesc {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #536b75;
+}
+
+.hotelRoomCardSpecs {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #3f3f46;
+}
+
+/* Precio + CTA (misma columna que EntityCard footer) */
+.hotelRoomCardPurchaseBlock {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.hotelRoomCardPriceBlock {
+  padding-top: 0.75rem;
+  border-top: 1px solid #e8e8e8;
+}
+
+.hotelRoomCardPriceTotal {
+  margin: 0;
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #0a1f26;
+}
+
+.hotelRoomCardPriceTotalLabel {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #71717a;
+}
+
+.hotelRoomCardPriceSub {
+  margin: 0.25rem 0 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-regular);
+  color: #52525b;
+}
+
+.hotelRoomNightsLabel {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  font-weight: var(--font-weight-bold);
+  color: #536b75;
+}
+
+.hotelRoomNights {
+  margin-top: 0.15rem;
+}
+
+/* Partner hotel room cards: horizontal desde tablet/desktop; vertical en mobile */
+@media (min-width: 768px) {
+  .hotelRoomCard {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .hotelRoomCardMedia {
+    flex: 0 0 40%;
+    max-width: 320px;
+    min-width: 200px;
+    width: auto;
+    aspect-ratio: unset;
+    max-height: none;
+    min-height: 0;
+    align-self: stretch;
+  }
+
+  .hotelRoomCardMedia .hotelStripWrapRoom {
+    min-height: 0;
+  }
+
+  .hotelRoomCardMedia .hotelStripRoom {
+    min-height: 0;
+  }
+
+  .hotelRoomCardBody {
+    flex: 1 1 auto;
+    padding: 1rem 1.25rem 1.25rem 1.15rem;
+  }
 }

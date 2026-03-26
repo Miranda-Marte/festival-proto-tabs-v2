@@ -115,28 +115,59 @@ export function Cart({ className, mode }: CartProps) {
 
   const showDesktop = mode === "desktop" && !isMobile;
   const showMobile = mode === "mobile" && isMobile;
+  /** Barra flotante móvil solo si hay al menos una línea en el carrito */
+  const showMobileBar = showMobile && itemCount > 0;
+
+  const focusEntityOnPlan = useCallback(
+    (entityId: string) => {
+      const scrollToCard = () => {
+        if (typeof document === "undefined") return;
+        const el = document.getElementById(`plan-entity-${entityId}`);
+        if (!el) return;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.requestAnimationFrame(() => {
+          try {
+            el.focus({ preventScroll: true });
+          } catch {
+            /* ignore */
+          }
+        });
+      };
+      if (showMobile && sheetOpen) {
+        setSheetOpen(false);
+        window.setTimeout(scrollToCard, 320);
+      } else {
+        scrollToCard();
+      }
+    },
+    [showMobile, sheetOpen],
+  );
 
   useEffect(() => {
     setSheetOpen(false);
   }, [isMobile]);
 
   useEffect(() => {
-    if (!showMobile || !sheetOpen) return;
+    if (cart.length === 0) setSheetOpen(false);
+  }, [cart.length]);
+
+  useEffect(() => {
+    if (!showMobileBar || !sheetOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [showMobile, sheetOpen]);
+  }, [showMobileBar, sheetOpen]);
 
   useEffect(() => {
-    if (!showMobile || !sheetOpen) return;
+    if (!showMobileBar || !sheetOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSheetOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showMobile, sheetOpen]);
+  }, [showMobileBar, sheetOpen]);
 
   const list = (
     <ul className={styles.cartList}>
@@ -149,16 +180,21 @@ export function Cart({ className, mode }: CartProps) {
 
           return (
             <li key={line.id} className={styles.ticketCard}>
-              <div className={styles.ticketInfo}>
+              <div
+                className={styles.ticketInfo}
+                role="button"
+                tabIndex={0}
+                onClick={() => focusEntityOnPlan(line.entityId)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    focusEntityOnPlan(line.entityId);
+                  }
+                }}
+                aria-label={`View ${line.name} on the plan`}
+              >
                 <div className={styles.ticketInfoTop}>
                   <span className={styles.ticketName}>{line.name}</span>
-                  <button
-                    type="button"
-                    className={styles.ticketMoreInfo}
-                    onClick={() => undefined}
-                  >
-                    More info
-                  </button>
                 </div>
                 {line.selectedVariants &&
                   Object.keys(line.selectedVariants).length > 0 && (
@@ -269,7 +305,7 @@ export function Cart({ className, mode }: CartProps) {
   );
 
   const mobileSheet =
-    showMobile && sheetOpen ? (
+    showMobileBar && sheetOpen ? (
       createPortal(
         <div
           className={`${planStyles.overlayRoot} ${planStyles.overlayRootSheet}`}
@@ -313,7 +349,7 @@ export function Cart({ className, mode }: CartProps) {
       )
     ) : null;
 
-  if (showDesktop) {
+  if (showDesktop && itemCount > 0) {
     return (
       <div
         className={[styles.cartPanel, className].filter(Boolean).join(" ")}
@@ -326,12 +362,12 @@ export function Cart({ className, mode }: CartProps) {
     );
   }
 
-  if (showMobile) {
+  if (showMobileBar) {
     return (
       <Fragment>
         {mobileSheet}
         <div
-          className={styles.mobileCheckoutBar}
+          className={`${styles.mobileCheckoutBar} ${styles.mobileCheckoutBarReveal}`}
           role="region"
           aria-label="Checkout"
         >
@@ -339,14 +375,25 @@ export function Cart({ className, mode }: CartProps) {
             type="button"
             className={styles.mobileCartOpenBtn}
             onClick={() => setSheetOpen(true)}
-            aria-label="Open shopping cart"
+            aria-label={
+              sheetOpen
+                ? "Shopping cart"
+                : `Open shopping cart, total ${total.toFixed(2)} €`
+            }
           >
-            <span className={styles.mobileCartIconWrap}>
-              <span className={styles.mobileCartIcon}>
-                <CartIconWithPlus />
+            <span className={styles.mobileCartOpenBtnInner}>
+              <span className={styles.mobileCartIconWrap}>
+                <span className={styles.mobileCartIcon}>
+                  <CartIconWithPlus />
+                </span>
+                {itemCount > 0 ? (
+                  <span className={styles.mobileCartBadge}>{itemCount}</span>
+                ) : null}
               </span>
-              {itemCount > 0 ? (
-                <span className={styles.mobileCartBadge}>{itemCount}</span>
+              {!sheetOpen && itemCount > 0 ? (
+                <span className={styles.mobileCartTotalMini}>
+                  {total.toFixed(2)} €
+                </span>
               ) : null}
             </span>
           </button>

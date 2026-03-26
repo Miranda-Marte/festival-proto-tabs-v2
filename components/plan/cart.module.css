@@ -16,7 +16,10 @@
 }
 
 .cartPanelFloat {
-  max-height: calc(100vh - var(--festival-nav-height, 4.75rem) - 6rem);
+  /* Sticky desktop: mismo top que la barra de tabs (solo debajo del nav) */
+  max-height: calc(
+    100vh - var(--festival-nav-height, 4.75rem) - 1.5rem
+  );
 }
 
 @media (max-width: 900px) {
@@ -98,6 +101,17 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 0.35rem;
+  cursor: pointer;
+  border-radius: 0.5rem;
+}
+
+.ticketInfo:focus {
+  outline: none;
+}
+
+.ticketInfo:focus-visible {
+  outline: 2px solid #0079ca;
+  outline-offset: 2px;
 }
 
 .ticketInfoTop {
@@ -109,30 +123,11 @@
 }
 
 .ticketName {
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-regular);
   color: #0a0a0a;
   font-size: var(--type-small-size);
   line-height: var(--type-small-line-height);
   width: 100%;
-}
-
-.ticketMoreInfo {
-  font: inherit;
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-line-height);
-  font-weight: var(--font-weight-regular);
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: none;
-  color: #0079ca;
-  cursor: pointer;
-  text-decoration: none;
-  text-align: left;
-}
-
-.ticketMoreInfo:hover {
-  text-decoration: underline;
 }
 
 .ticketVariants {
@@ -242,7 +237,7 @@
   margin: 0;
   border: none;
   border-radius: 9999px;
-  background: #0079ca;
+  background: #0a0a0a;
   color: #fff;
   font-family: inherit;
   font-size: var(--type-small-size);
@@ -253,11 +248,11 @@
 }
 
 .cartDesktopCheckoutBtn:hover {
-  background: #006bab;
+  background: #262626;
 }
 
 .cartDesktopCheckoutBtn:focus-visible {
-  outline: 2px solid #0079ca;
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
@@ -272,11 +267,27 @@
   display: none;
 }
 
+@keyframes mobileCartBarIn {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 900px) {
+  .mobileCheckoutBarReveal {
+    animation: mobileCartBarIn 0.36s ease-out both;
+  }
+
   .mobileCheckoutBar {
     display: flex;
     flex-direction: row;
-    align-items: stretch;
+    align-items: center;
     justify-content: flex-start;
     gap: 0.65rem;
     position: fixed;
@@ -302,7 +313,7 @@
     align-items: center;
     justify-content: center;
     margin: 0;
-    padding: 0.35rem 0.5rem;
+    padding: 0.25rem 0.45rem 0.35rem;
     min-width: 3rem;
     border: none;
     border-radius: 0.75rem;
@@ -310,6 +321,25 @@
     cursor: pointer;
     color: #0a0a0a;
     transition: background 0.12s ease;
+  }
+
+  .mobileCartOpenBtnInner {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .mobileCartTotalMini {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-line-height);
+    font-weight: var(--font-weight-semibold);
+    color: #0a0a0a;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .mobileCartOpenBtn:hover {
@@ -360,7 +390,7 @@
     margin: 0;
     border: none;
     border-radius: 9999px;
-    background: #0079ca;
+    background: #0a0a0a;
     color: #fff;
     font-family: inherit;
     font-size: var(--type-small-size);
@@ -376,11 +406,17 @@
   }
 
   .mobileCheckoutBtn:not(:disabled):hover {
-    background: #006bab;
+    background: #262626;
   }
 
   .mobileCheckoutBtn:focus-visible {
-    outline: 2px solid #0079ca;
+    outline: 2px solid #fff;
     outline-offset: 2px;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .mobileCheckoutBarReveal {
+    animation: none;
   }
 }
